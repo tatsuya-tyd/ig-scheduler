@@ -1,0 +1,35 @@
+node_modules/
+.next/
+out/
+build/
+dist/
+
+# env
+.env
+.env.local
+.env*.local
+
+# prisma
+prisma/dev.db
+prisma/dev.db-journal
+prisma/test.db
+prisma/test.db-journal
+
+# uploads
+public/uploads/*
+!public/uploads/.gitkeep
+
+# misc
+.DS_Store
+*.log
+npm-debug.log*
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# claude code local settings (personal permissions, not shared)
+.claude/settings.local.json
+
+# playwright mcp session captures
+.playwright-mcp/

@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model IgAccount {
+  id           String @id @default(cuid())
+  fbUserId     String // Facebook user id who authorized the app
+  fbPageId     String // connected Facebook Page id
+  fbPageName   String
+  igUserId     String @unique // Instagram Business Account id (used in Graph API calls)
+  igUsername   String
+
+  // Page access token (used for publishing) — encrypted at rest.
+  encryptedPageToken String
+  pageTokenIv        String
+  pageTokenExpiresAt DateTime
+
+  // Long-lived user token — kept so the page token can be silently re-derived
+  // via /me/accounts before it expires (Facebook has no direct "refresh"
+  // endpoint for page tokens).
+  encryptedUserToken String
+  userTokenIv        String
+  userTokenExpiresAt DateTime
+
+  // Set when both tokens have lapsed and the user must re-run the OAuth flow.
+  needsReauth Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  posts Post[]
+}
+
+// SQLite has no native enum support, so these are plain strings validated at
+// the application layer (see lib/validation/postSchema.ts and the MediaType/
+// PostStatus TS union types used throughout lib/ and app/).
+// MediaType: "IMAGE" | "VIDEO" | "CAROUSEL"
+// PostStatus: "DRAFT" | "SCHEDULED" | "PUBLISHING" | "PUBLISHED" | "FAILED"
+
+model Post {
+  id          String @id @default(cuid())
+  igAccountId String
+  igAccount   IgAccount @relation(fields: [igAccountId], references: [id])
+
+  caption   String @default("")
+  mediaType String
+  status    String @default("DRAFT")
+
+  scheduledAt DateTime?
+  publishedAt DateTime?
+
+  igMediaId     String? // set once published
+  igContainerId String? // container/creation_id, kept for debugging/resume
+
+  failureReason String?
+  attemptCount  Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  mediaItems MediaItem[]
+
+  @@index([status, scheduledAt])
+  @@index([igAccountId])
+}
+
+model MediaItem {
+  id     String @id @default(cuid())
+  postId String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  fileName  String // stored filename on disk
+  publicUrl String // full public HTTPS URL the Graph API will fetch
+  mimeType  String
+  sizeBytes Int
+  sortOrder Int    @default(0) // carousel ordering
+
+  createdAt DateTime @default(now())
+
+  @@index([postId])
+}

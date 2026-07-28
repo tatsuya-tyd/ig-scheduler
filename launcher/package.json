@@ -1,0 +1,36 @@
+{
+  "name": "ig-scheduler-launcher",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^32.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.local.igscheduler",
+    "productName": "IG Scheduler",
+    "files": [
+      "main.js",
+      "preload.js",
+      "control.html",
+      "control.css",
+      "control.js",
+      "lib/**/*",
+      "assets/icon.icns"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "target": "dir",
+      "identity": null,
+      "icon": "assets/icon.icns",
+      "category": "public.app-category.productivity"
+    }
+  }
+}

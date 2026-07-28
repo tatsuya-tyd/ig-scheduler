@@ -1,0 +1,305 @@
+:root {
+  --paper: #ffffff;
+  --paper-soft: #f3f4f8;
+  --paper-line: #e3e5ec;
+  --ink: #14151a;
+  --ink-soft: #53565f;
+  --accent: #4c5fd5;
+  --accent-ink: #33409a;
+  --accent-soft: #eef0fc;
+  --code-bg: #1e1f29;
+  --code-text: #e7e6f2;
+  --code-comment: #8b8ea3;
+  --warn: #a75b1a;
+  --warn-soft: #fbeee0;
+  --success: #2f7a5c;
+  --success-soft: #e8f5ef;
+  --danger: #b13a3a;
+  --danger-soft: #fbe9e9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #131319;
+    --paper-soft: #1b1c24;
+    --paper-line: #2c2e3a;
+    --ink: #eeeef4;
+    --ink-soft: #a9abbb;
+    --accent: #8b98f2;
+    --accent-ink: #c3caf9;
+    --accent-soft: #232748;
+    --code-bg: #0d0e14;
+    --code-text: #e7e6f2;
+    --code-comment: #75788c;
+    --warn: #e0a666;
+    --warn-soft: #2e2418;
+    --success: #7fd1ae;
+    --success-soft: #16261f;
+    --danger: #e28787;
+    --danger-soft: #2e1a1a;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.shell {
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px 28px 32px;
+}
+
+h1, h2 {
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  font-weight: 600;
+  margin: 0;
+}
+
+.hero h1 { font-size: 24px; }
+.hero .sub {
+  margin: 6px 0 14px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.server-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--paper-soft);
+  border: 1px solid var(--paper-line);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  flex-shrink: 0;
+}
+.dot.ok { background: var(--success); }
+.dot.pending { background: var(--warn); }
+.dot.error { background: var(--danger); }
+
+.panel {
+  border: 1px solid var(--paper-line);
+  border-radius: 12px;
+  padding: 18px 20px;
+  background: var(--paper-soft);
+}
+
+.panel h2 {
+  font-size: 15.5px;
+  margin-bottom: 10px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.panel-head h2 { margin-bottom: 0; }
+
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.check-row {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  align-items: start;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--paper-line);
+}
+.check-row:first-child { border-top: none; }
+.check-row .dot { margin-top: 5px; }
+
+.check-body { min-width: 0; }
+.check-body strong { display: block; font-size: 13.5px; }
+.check-body .desc {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 12px;
+  margin-top: 2px;
+  line-height: 1.6;
+}
+
+.status-text {
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-weight: 600;
+  white-space: nowrap;
+  align-self: center;
+}
+
+.hint {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  margin: 0 0 12px;
+}
+
+.config-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+  align-items: end;
+}
+.config-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.config-form input {
+  font: inherit;
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--paper-line);
+  background: var(--paper);
+  color: var(--ink);
+}
+.config-form input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.config-form .btn { grid-column: 1; justify-self: start; }
+.save-result {
+  grid-column: 2;
+  font-size: 12px;
+  color: var(--success);
+  align-self: center;
+}
+
+.btn {
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn.small {
+  padding: 7px 14px;
+  font-size: 12.5px;
+  background: var(--paper);
+  border-color: var(--paper-line);
+  color: var(--ink);
+}
+.btn.small:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-ink); }
+
+.btn.primary {
+  padding: 14px 20px;
+  font-size: 15px;
+  background: var(--accent);
+  color: #ffffff;
+  width: 100%;
+}
+.btn.primary:hover:not(:disabled) { opacity: 0.92; }
+.btn.primary.stop { background: var(--danger); }
+
+.btn.ghost {
+  margin-top: 8px;
+  padding: 9px 16px;
+  font-size: 12.5px;
+  background: transparent;
+  border-color: var(--paper-line);
+  color: var(--ink-soft);
+  width: 100%;
+}
+.btn.ghost:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-ink); }
+
+.link-btn {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-ink);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+.link-btn:hover { text-decoration: underline; }
+
+.action-panel {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.log-panel {
+  flex: 1;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+}
+.log-panel #log {
+  margin: 8px 0 0;
+  flex: 1;
+  min-height: 100px;
+  overflow-y: auto;
+  background: var(--code-bg);
+  color: var(--code-text);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.log-panel #log:empty::before {
+  content: "ここに実行結果が表示されます";
+  color: var(--code-comment);
+}
+
+footer {
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  text-align: center;
+}
+footer code {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+.callout {
+  border-left: 3px solid var(--warn);
+  background: var(--warn-soft);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-top: 10px;
+}

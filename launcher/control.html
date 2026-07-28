@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+    <title>IG Scheduler — コントロールパネル</title>
+    <link rel="stylesheet" href="control.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hero">
+        <h1>IG Scheduler</h1>
+        <p class="sub">セットアップと起動をこの画面から操作します。ターミナルは使いません。</p>
+        <div class="server-state" id="server-state">
+          <span class="dot" id="server-dot"></span>
+          <span id="server-label">状態を確認しています…</span>
+        </div>
+      </header>
+
+      <section class="panel">
+        <h2>準備状況</h2>
+        <ul class="checklist" id="checklist">
+          <li class="check-row" data-key="installed">
+            <span class="dot pending"></span>
+            <div class="check-body">
+              <strong>依存パッケージ</strong>
+              <span class="desc">アプリを動かすための部品一式をダウンロードします。初回は数分かかります。</span>
+            </div>
+            <button class="btn small" data-action="install">インストール</button>
+          </li>
+          <li class="check-row" data-key="dbReady">
+            <span class="dot pending"></span>
+            <div class="check-body">
+              <strong>データベース</strong>
+              <span class="desc">投稿データを保存する場所を準備します。</span>
+            </div>
+            <button class="btn small" data-action="migrate">準備する</button>
+          </li>
+          <li class="check-row" data-key="metaConfigured">
+            <span class="dot pending"></span>
+            <div class="check-body">
+              <strong>Instagram連携設定</strong>
+              <span class="desc">未設定でも起動して画面を見ることはできます。実際にInstagramへ投稿するときに必要です。</span>
+            </div>
+            <button class="btn small" data-action="focus-config">設定する</button>
+          </li>
+          <li class="check-row" data-key="serverRunning">
+            <span class="dot pending"></span>
+            <div class="check-body">
+              <strong>サーバー</strong>
+              <span class="desc">準備が整うとアプリの画面が別ウィンドウで開きます。</span>
+            </div>
+            <span class="status-text" id="server-status-text">停止中</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Instagram連携設定</h2>
+          <button class="link-btn" id="open-meta-site">Meta for Developersを開く ↗</button>
+        </div>
+        <p class="hint">
+          Instagramへ実際に投稿するには、Meta社の開発者サイトでアプリ登録を行い、発行されたIDとシークレットをここに貼り付けてください(手動での外部登録が必要です)。
+        </p>
+        <form id="config-form" class="config-form">
+          <label>
+            App ID
+            <input type="text" id="meta-app-id" autocomplete="off" spellcheck="false" placeholder="例: 1234567890123456" />
+          </label>
+          <label>
+            App Secret
+            <input type="password" id="meta-app-secret" autocomplete="off" spellcheck="false" placeholder="Meta開発者サイトで発行された値" />
+          </label>
+          <button type="submit" class="btn small">保存</button>
+          <span class="save-result" id="save-result"></span>
+        </form>
+      </section>
+
+      <section class="panel action-panel">
+        <button class="btn primary" id="primary-action">状態を確認しています…</button>
+        <button class="btn ghost" id="seed-action">デモデータを投入する</button>
+      </section>
+
+      <section class="panel log-panel">
+        <div class="panel-head">
+          <h2>ログ</h2>
+          <button class="link-btn" id="clear-log">クリア</button>
+        </div>
+        <pre id="log"></pre>
+      </section>
+
+      <footer>
+        プロジェクト: <code id="project-path">/Users/spirit/claude</code>
+      </footer>
+    </div>
+    <script src="control.js"></script>
+  </body>
+</html>
