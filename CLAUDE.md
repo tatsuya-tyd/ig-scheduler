@@ -29,8 +29,10 @@ IG Scheduler — Instagram Business/Creatorアカウント向けの投稿スケ�
 - README/TODO.md/CLAUDE.mdの更新
 - ローカルの `git commit`
 
+**自律実行可(追加)**:
+- `git push`(リモートは `https://github.com/tatsuya-tyd/ig-scheduler` のプライベートリポジトリ。クラウドルーティンは使い捨て環境のため、pushしないとコミットが失われる。これは第三者への公開ではなく自分の手元リポジトリへの反映)
+
 **要確認**(コード変更・コマンド実行はせず、`TODO.md`の確認待ちキューに提案を残すだけに留める):
-- `git push`(リモートは未設定)
 - 本番デプロイの実行(VPS/Railway/Render/Fly.io等)
 - Next.js 14→16など破壊的な依存アップグレードの実適用(調査・計画作成までは可)
 - Meta Developerアプリ設定に関わる操作(そもそもユーザーの手動作業)
