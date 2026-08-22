@@ -19,6 +19,7 @@ IG Scheduler — Instagram Business/Creatorアカウント向けの投稿スケ�
 7. 失敗した場合: 変更を破棄し(`git checkout -- .` 等)、`TODO.md` に失敗理由と申し送りメモを残す。コミットはしない。
 8. 作業中に新たな「要確認」判断が必要な発見があれば、`TODO.md` の「確認待ちキュー」に追記する(実行はしない)。
 9. 1回の実行で扱うプロジェクトは1つ、タスクは1件が原則。
+10. 大きなファイルの要約や広い調査が必要な場合は `tools/gemini-delegate/`(Gemini無料枠、トークン節約用)を使ってよい。使い方・使いどころは `.claude/skills/delegate-to-gemini/SKILL.md` を参照。未設定/エラー時はClaude自身で作業を続ける。
 
 ## 自律実行可 vs 要確認
 
