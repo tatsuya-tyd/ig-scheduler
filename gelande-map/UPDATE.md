@@ -2,7 +2,7 @@
 
 変えてよいのは `status.js`、`wx.js`、`関東ゲレンデマップ.html` の3つだけ。
 
-1. **調べる**（WebSearchのみ、合計16回まで。サイトへの直接アクセスや自動巡回はしない）
+1. **調べる**（WebSearchのみ、合計12回まで。サイトへの直接アクセスや自動巡回はしない）
    - まず一覧で広く: surfsnow.jp の積雪天気情報を群馬・栃木・新潟・長野・福島の県ごと、続けて snoway.jp、ski-ichiba.jp、snowline-ski.com、hakubavalley.com。今日・昨日の日付が付いた値を拾う
    - 残り回数は、`unopened`・`unknown` の場所と、積雪の日付が3日以上前の場所の公式サイトに使う（公式URLは `data.js` の `official` と `live`）
 2. **差分だけ `status.js` に書く**
