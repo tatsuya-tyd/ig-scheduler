@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関東ゲレンデマップ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>関東ゲレンデマップ</h1>
+  <div id="days" role="group" aria-label="滑る日"></div>
+</header>
+<div id="filters" role="group" aria-label="絞り込み"></div>
+<p id="notice" role="status" hidden></p>
+<main>
+  <section id="map" aria-label="関東のゲレンデ略図">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path class="area" d="M3 20Q1 20 1 23V60Q1 65 5 65H29Q33.500 65 33.500 61V26Q33.500 20 29 20Z"/>
+      <path class="area" d="M38 6Q34.500 6 34.500 10V46Q34.500 49 38 49H47Q50 49 50 46V41Q50 38.500 53 38.500H63Q66 38.500 66 35V10Q66 6 63 6Z"/>
+      <path class="area" d="M71 6Q67.500 6 67.500 10V37Q67.500 40 64 40H54Q51 40 51 43V63Q51 66 54 66H64Q67.500 66 67.500 69V71Q67.500 74 71 74H79Q82.500 74 82.500 70V10Q82.500 6 79 6Z"/>
+      <path class="area" d="M87 6Q84 6 84 10V50Q84 54 87 54H96Q99 54 99 50V10Q99 6 96 6Z"/>
+      <path class="road" d="M50 96V74Q50 70 47 67L42 60V50"/><path class="road" d="M50 82Q46 76 36 75H18Q14 75 14 70V66"/><path class="road" d="M54 96Q92 92 92 80V55"/>
+      <path class="road thin" d="M50 71Q53 69 57 68L66 71"/>
+    </svg>
+    <span class="an" style="left:17%;top:17%">草津・嬬恋</span><span class="an" style="left:50%;top:3%">みなかみ</span><span class="an" style="left:75%;top:3%">片品・沼田</span><span class="an" style="left:91%;top:3%">日光・塩原</span>
+    <span class="rn" style="left:50%;top:78%">関越道</span><span class="rn" style="left:20%;top:75%">上信越道</span><span class="rn" style="left:91%;top:72%">東北道</span>
+    <span class="tokyo" style="left:52%;top:96%">東京</span>
+    <div id="pins"></div>
+    <div id="legend"><b class="b1">〜39</b><b class="b2">40〜</b><b class="b3">55〜</b><b class="b4">70〜</b><span>大きい数字がスコア、下が発表積雪。白は未オープンか営業未確認</span></div>
+  </section>
+  <section id="side" aria-label="ゲレンデ一覧と詳細">
+    <div id="listview">
+      <div class="bar">
+        <span id="count"></span>
+        <label>並び順 <select id="sort"><option value="score">スコア</option><option value="snow">積雪</option><option value="price">料金が安い</option><option value="dist">近い</option></select></label>
+        <label>出発地 <select id="origin"></select></label>
+      </div>
+      <ol id="list"></ol>
+      <details id="how"><summary>スコアの計算方法とデータの限界</summary><div id="howbody"></div></details>
+    </div>
+    <article id="detail" hidden tabindex="-1"></article>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="status.js"></script>
+<script src="score.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

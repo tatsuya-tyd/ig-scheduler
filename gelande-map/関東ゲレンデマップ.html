@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>関東ゲレンデマップ</title>
+<style>:root{--ink:#10233f;--sub:#52627a;--line:#d5dde8;--bg:#fff;--soft:#eff4fa;--blue:#0b4fa8;--hot:#d9324a;--s4:#0b3f8a;--s3:#2a72c4;--s2:#7fb2e2;--s1:#c5d9ec;--none:#8b95a3}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{margin:0;display:flex;flex-direction:column;color:var(--ink);background:var(--bg);font:16px/1.55 "Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI",Meiryo,sans-serif}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+header{background:var(--blue);color:#fff;display:flex;align-items:center;gap:8px 24px;padding:8px 16px;flex-wrap:wrap}
+h1{font-size:20px;margin:0;line-height:1.3}
+#days{display:flex;gap:4px;overflow-x:auto}
+#days button{flex:none;background:none;border:0;border-radius:6px;padding:6px 10px;min-height:44px;line-height:1.2;font-size:14px;color:#fff}
+#days button[aria-pressed=true]{background:#fff;color:var(--blue);font-weight:700}
+#filters{display:flex;gap:8px;padding:8px 16px;overflow-x:auto;border-bottom:1px solid var(--line);flex:none}
+#filters button{flex:none;min-height:44px;padding:0 14px;border:1px solid #aab8ca;border-radius:22px;background:#fff;font-size:14px}
+#filters button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+#notice{margin:0;padding:8px 16px;background:#fff1d6;font-size:14px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 420px}
+#map{position:relative;min-height:600px;background:#fff;overflow:hidden}
+#map svg{position:absolute;inset:0;width:100%;height:100%}
+.area{fill:#e4eef9}
+.road{fill:none;stroke:#c3ccd8;stroke-width:7;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}.road.thin{stroke-width:4}
+.an,.rn,.tokyo{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
+.an{font-weight:700;font-size:16px;color:var(--blue)}
+.rn{font-size:12px;color:var(--sub);background:#fff;padding:0 4px;border-radius:4px}
+.tokyo{background:var(--ink);color:#fff;font-size:13px;font-weight:700;border-radius:6px;padding:3px 12px}
+.pin{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;border:0;background:none;padding:0}
+.dot{display:grid;place-content:center;justify-items:center;width:64px;height:48px;border-radius:12px;border:1px solid transparent;line-height:1.1;font-variant-numeric:tabular-nums}
+.dot b{font-size:22px}.dot small{font-size:13px}
+.nm{font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap}
+.pin:hover .dot{outline:3px solid var(--ink)}
+.pin.on .dot{outline:4px solid var(--hot)}
+.pin.dim{opacity:.22}
+#legend{position:absolute;left:12px;bottom:10px;display:flex;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--sub);width:30%}
+#legend b{padding:2px 7px;font-weight:400}#legend span{width:100%;padding-top:4px}
+.b4{background:var(--s4);color:#fff}.b3{background:var(--s3);color:#fff}.b2{background:var(--s2);color:var(--ink)}.b1{background:var(--s1);color:var(--ink)}.b0{background:#fff;color:var(--sub);border-color:var(--none)!important}
+#side{position:relative;overflow:hidden;border-left:1px solid var(--line)}
+#listview,#detail{position:absolute;inset:0;overflow-y:auto;background:#fff}
+body.open #listview{visibility:hidden}
+.bar{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:8px 16px;font-size:14px;color:var(--sub);border-bottom:1px solid var(--line)}
+.bar span{margin-right:auto;font-weight:700;color:var(--ink)}
+.bar select{min-height:44px;border:1px solid #aab8ca;border-radius:6px;background:#fff;font-size:16px;padding:0 4px}
+#list{list-style:none;margin:0;padding:0}
+#list button{display:grid;grid-template-columns:56px minmax(0,1fr);gap:2px 12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 16px}
+#list button:hover{background:var(--soft)}
+.sc{grid-row:1/4;display:grid;place-items:center;height:52px;border-radius:10px;border:1px solid transparent;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+.sc.txt{font-size:13px}
+#list b{font-size:16px}
+#list small,.meta{font-size:13px;color:var(--sub)}
+.tags{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}
+.empty{padding:32px 16px;color:var(--sub)}
+#how{padding:12px 16px 24px;font-size:14px}
+#how summary{cursor:pointer;min-height:44px;font-weight:700}
+#detail{padding:0 16px 32px;outline:0}
+#detail .back{position:sticky;top:0;display:block;width:calc(100% + 32px);margin:0 -16px;padding:0 16px;min-height:44px;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);color:var(--blue);font-weight:700;z-index:1}
+h2{font-size:24px;line-height:1.25;margin:16px 0 2px}
+h3{font-size:16px;margin:24px 0 6px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.hero div{background:var(--soft);border-radius:10px;padding:10px 14px}
+.hero strong{display:block;font-size:34px;line-height:1.15;font-variant-numeric:tabular-nums}
+.hero strong small{font-size:16px}
+.part{display:grid;grid-template-columns:6em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.part i{display:block;height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.part i u{display:block;height:100%;background:var(--s3)}
+.part em{font-style:normal;text-align:right;color:var(--sub);font-variant-numeric:tabular-nums}
+dl{display:grid;grid-template-columns:6.5em minmax(0,1fr);margin:0;font-size:15px}
+dt,dd{margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--sub);font-size:14px}
+.old{display:inline-block;font-size:12px;color:#7a4a00;background:#fff1d6;border-radius:4px;padding:0 6px;margin-left:4px}
+.warn{background:#fff1d6;border-radius:8px;padding:8px 12px;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.acts a,.acts button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--blue);background:#fff;color:var(--blue);font-size:14px;font-weight:700;text-decoration:none}
+.acts .main{background:var(--blue);color:#fff}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px;line-height:1.35}
+.week div{background:var(--soft);border-radius:8px;padding:6px 0}
+.week .sel{outline:2px solid var(--blue)}
+.week b{display:block;font-size:16px}
+@media(max-width:820px){
+  html,body{height:auto}
+  header{padding:6px 12px;gap:2px 12px}h1{font-size:17px}
+  #filters{padding:6px 12px}
+  main{display:block}
+  #map{height:560px;min-height:0}
+  .dot{width:46px;height:38px;border-radius:9px}.dot b{font-size:18px}.dot small{font-size:11px}
+  .nm{font-size:11px}.an{font-size:12px;letter-spacing:-.03em}.rn{font-size:11px}
+  #legend{font-size:11px}#legend b{padding:1px 4px}
+  #side{border-left:0;border-top:1px solid var(--line)}
+  #side,#listview{position:static;overflow:visible}
+  body.open{overflow:hidden}body.open #listview{visibility:visible}
+  #detail{position:fixed;inset:14vh 0 0;z-index:10;border-radius:16px 16px 0 0;box-shadow:0 -4px 24px #0005,0 0 0 100vh #0006}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>関東ゲレンデマップ</h1>
+  <div id="days" role="group" aria-label="滑る日"></div>
+</header>
+<div id="filters" role="group" aria-label="絞り込み"></div>
+<p id="notice" role="status" hidden></p>
+<main>
+  <section id="map" aria-label="関東のゲレンデ略図">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path class="area" d="M3 20Q1 20 1 23V60Q1 65 5 65H29Q33.500 65 33.500 61V26Q33.500 20 29 20Z"/>
+      <path class="area" d="M38 6Q34.500 6 34.500 10V46Q34.500 49 38 49H47Q50 49 50 46V41Q50 38.500 53 38.500H63Q66 38.500 66 35V10Q66 6 63 6Z"/>
+      <path class="area" d="M71 6Q67.500 6 67.500 10V37Q67.500 40 64 40H54Q51 40 51 43V63Q51 66 54 66H64Q67.500 66 67.500 69V71Q67.500 74 71 74H79Q82.500 74 82.500 70V10Q82.500 6 79 6Z"/>
+      <path class="area" d="M87 6Q84 6 84 10V50Q84 54 87 54H96Q99 54 99 50V10Q99 6 96 6Z"/>
+      <path class="road" d="M50 96V74Q50 70 47 67L42 60V50"/><path class="road" d="M50 82Q46 76 36 75H18Q14 75 14 70V66"/><path class="road" d="M54 96Q92 92 92 80V55"/>
+      <path class="road thin" d="M50 71Q53 69 57 68L66 71"/>
+    </svg>
+    <span class="an" style="left:17%;top:17%">草津・嬬恋</span><span class="an" style="left:50%;top:3%">みなかみ</span><span class="an" style="left:75%;top:3%">片品・沼田</span><span class="an" style="left:91%;top:3%">日光・塩原</span>
+    <span class="rn" style="left:50%;top:78%">関越道</span><span class="rn" style="left:20%;top:75%">上信越道</span><span class="rn" style="left:91%;top:72%">東北道</span>
+    <span class="tokyo" style="left:52%;top:96%">東京</span>
+    <div id="pins"></div>
+    <div id="legend"><b class="b1">〜39</b><b class="b2">40〜</b><b class="b3">55〜</b><b class="b4">70〜</b><span>大きい数字がスコア、下が発表積雪。白は未オープンか営業未確認</span></div>
+  </section>
+  <section id="side" aria-label="ゲレンデ一覧と詳細">
+    <div id="listview">
+      <div class="bar">
+        <span id="count"></span>
+        <label>並び順 <select id="sort"><option value="score">スコア</option><option value="snow">積雪</option><option value="price">料金が安い</option><option value="dist">近い</option></select></label>
+        <label>出発地 <select id="origin"></select></label>
+      </div>
+      <ol id="list"></ol>
+      <details id="how"><summary>スコアの計算方法とデータの限界</summary><div id="howbody"></div></details>
+    </div>
+    <article id="detail" hidden tabindex="-1"></article>
+  </section>
+</main>
+<script>// ゲレンデの基本情報（めったに変わらないもの）。日々変わる積雪・運行は status.js。
+// season: "26-27"=今季の掲載値 / "25-26"=昨季の値 / null=時期不明（画面に注記が出る）
+// pos: デフォルメ地図での位置（横%, 縦%）。実際の座標は lat/lng（予報の取得と距離計算に使う）
+// price: [平日, 土日祝, 特定日]  null=未確認
+(function (root) {
+  const R = (o) => Object.assign({ board: true, indoor: false, vertical: o.top && o.base ? o.top - o.base : null }, o);
+  const RESORTS = [
+    R({ id: "marunuma", pos: [75, 40], name: "丸沼高原", pref: "群馬", town: "片品村", lat: 36.812, lng: 139.341, base: 1390, top: 2000, courses: 12, longest: 4000, slope: 32,
+      lifts: { ペア: 7, ゴンドラ: 1 }, price: [6000, 6700, 7000], priceSeason: "26-27", priceNote: "12/26〜31は特定日",
+      parking: "平日無料／土日祝・年末年始 1,000円（無料の場外駐車場あり）", parkingSeason: null, parkingCap: 1800, hours: null, hoursSeason: null, season: "12/3〜5/5",
+      official: "https://www.marunuma.jp/winter/", map: "https://www.marunuma.jp/winter/course-guide/", live: "https://www.marunuma.jp/winter/status/",
+      style: { carve: [2, "圧雪約80%・約4kmのロングラン"], trick: [1, "地形遊びが売りと紹介"] } }),
+    R({ id: "kawaba", pos: [58.5, 58], name: "川場", pref: "群馬", town: "川場村", lat: 36.7773, lng: 139.1223, base: null, top: null, courses: 11, longest: 3300, slope: 34,
+      lifts: { ペア: 1, トリプル: 1, クワッド: 3 }, price: [7600, 7900, 8400], priceSeason: "26-27", priceNote: "別途ICカード保証金500円",
+      parking: "無料（立体駐車場）", parkingSeason: null, parkingCap: 1800, hours: "平日 8:30〜16:00／土日祝 8:00〜16:00", hoursSeason: "26-27", season: "12/5〜4/11",
+      official: "https://www.kawaba.co.jp/", map: "https://surfsnow.jp/guide/htm/r0210gc1.htm", live: "https://www.kawaba.co.jp/topics/475/",
+      style: { carve: [2, "整備された中上級バーンがカービング向きと紹介（コース幅は狭めとの口コミもあり）"], trick: [1, "地形コースが売りと紹介"] } }),
+    R({ id: "tambara", pos: [58.5, 45], short: "たんばら", name: "たんばらスキーパーク", pref: "群馬", town: "沼田市", lat: 36.785, lng: 139.081, base: 1250, top: 1550, courses: null, longest: 2550, slope: 25,
+      lifts: { ペア: 3, トリプル: 1, クワッド: 1 }, price: [null, null, 7000], priceSeason: "26-27", priceNote: "日程別料金。7,000円は12/30に表示されていたC日程",
+      parking: "普通車 1,000円", parkingSeason: "26-27", parkingCap: null, hours: "平日 8:30〜16:00／土日祝・年末年始 8:00〜16:00", hoursSeason: "26-27", season: "11/28〜5/5",
+      official: "https://www.tambara.co.jp/winter/", map: "https://www.tambara.co.jp/winter/course/", live: "https://www.tambara.co.jp/winter/gelande/",
+      style: { trick: [2, "約8割が初中級の緩斜面"] } }),
+    R({ id: "iwakura", pos: [75, 27], short: "尾瀬岩鞍", name: "ホワイトワールド尾瀬岩鞍", pref: "群馬", town: "片品村", lat: 36.824, lng: 139.208, base: 1006, top: 1703, courses: 16, longest: 3200, slope: 40,
+      lifts: { ペア: 8, クワッド: 2, ゴンドラ: 1 }, price: [6000, 6700, 7200], priceSeason: "26-27",
+      parking: "平日無料／土日祝・年末年始 1,000円（4名以上乗車は無料）", parkingSeason: null, parkingCap: 2200, hours: "8:30〜16:30（リフト券の利用時間）", hoursSeason: "26-27", season: "12/12〜4/4",
+      official: "https://www.oze-iwakura.co.jp/ski/", map: "https://surfsnow.jp/guide/htm/r0059gc1.htm", live: "https://www.oze-iwakura.co.jp/ski/slopeguide/today/",
+      style: { carve: [2, "圧雪の行き届いた国体コースがロングターン向きと紹介"] } }),
+    R({ id: "katashina", pos: [75, 66], short: "かたしな", name: "かたしな高原", pref: "群馬", town: "片品村", lat: 36.811, lng: 139.2204, base: 950, top: 1270, courses: 12, longest: null, slope: 25, board: false,
+      lifts: { リフト: 6 }, price: [3500, 5100, null], priceSeason: null,
+      parking: "無料（24時間開放）", parkingSeason: null, parkingCap: null, hours: "平日 8:30〜16:15／土日祝 8:00〜16:15", hoursSeason: "26-27", season: "12/24〜3/28",
+      official: "https://katashinakogen.co.jp/", map: "https://katashinakogen.co.jp/facility/", live: "https://katashinakogen.co.jp/today/", style: {} }),
+    R({ id: "tokura", pos: [75, 14], short: "尾瀬戸倉", name: "スノーパーク尾瀬戸倉", pref: "群馬", town: "片品村", lat: 36.85, lng: 139.245, base: null, top: null, courses: 9, longest: null, slope: null,
+      lifts: { リフト: 6 }, price: [4300, 4900, null], priceSeason: "25-26",
+      parking: "駐車場あり（料金未確認）", parkingSeason: null, parkingCap: null, hours: null, hoursSeason: null, season: null,
+      official: "https://www.ozetokura.co.jp/", map: null, live: null,
+      style: { trick: [2, "約2kmに20以上のアイテムを置くパークを公称"], empty: [1] } }),
+    R({ id: "ogna", pos: [75, 53], short: "ほたか", name: "オグナほたか", pref: "群馬", town: "片品村", lat: 36.783, lng: 139.163, base: 1200, top: 1828, courses: 13, longest: 3500, slope: 32,
+      lifts: { ペア: 6 }, price: [5600, 5600, null], priceSeason: "25-26",
+      parking: "全日無料", parkingSeason: "25-26", parkingCap: null, hours: "平日 8:30〜16:00／土日祝 8:00〜16:00", hoursSeason: "25-26", season: "12/25〜3/22（予定）",
+      official: "https://k-hotaka.jp/ogna/", map: "https://surfsnow.jp/guide/htm/r0774gc1.htm", live: "https://k-hotaka.jp/ogna/",
+      style: { carve: [1, "最長3.5kmのロングコースから推定"], empty: [1] } }),
+    R({ id: "norn", pos: [42, 40], short: "ノルン", name: "ノルンみなかみ", pref: "群馬", town: "みなかみ町", lat: 36.7422, lng: 138.9326, base: 820, top: 1220, courses: 5, longest: 2000, slope: 30,
+      lifts: { ペア: 2, クワッド: 2 }, price: [6300, 6300, null], priceSeason: "26-27",
+      parking: "平日無料／土日祝・年末年始 1,000円", parkingSeason: null, parkingCap: 1100, hours: "月〜木 8:30〜16:30／金 8:30〜22:00／土日 7:00〜22:00（ナイターは1/8〜3/21）", hoursSeason: "26-27", season: "12/24〜3/22",
+      official: "https://norn.co.jp/winter/", map: "https://norn.co.jp/winter/gerande/", live: "https://norn.co.jp/winter/", style: {} }),
+    R({ id: "hodaigi", pos: [58.5, 32], short: "ほうだいぎ", name: "群馬みなかみほうだいぎ", pref: "群馬", town: "みなかみ町", lat: 36.834, lng: 139.084, base: null, top: null, courses: null, longest: null, slope: null,
+      lifts: { ペア: 6 }, price: [6900, 6900, null], priceSeason: "25-26",
+      parking: "平日無料（年末年始除く）／休日 1,000円", parkingSeason: "25-26", parkingCap: 2400, hours: "平日 8:30〜16:30", hoursSeason: "25-26", season: "12/19〜（終了日未確認）",
+      official: "https://hodaigi.jp/", map: "https://hodaigi.jp/", live: "https://hodaigi.jp/", style: {} }),
+    R({ id: "mtt", pos: [42, 14], short: "Mt.T", name: "Mt.T（谷川岳）", pref: "群馬", town: "みなかみ町", lat: 36.8164, lng: 138.95, base: null, top: null, vertical: 750, courses: 11, longest: null, slope: 38,
+      lifts: { ロープウェイ: 1, リフト: 4 }, price: [9000, 9000, null], priceSeason: "26-27", priceNote: "1/9〜2/28は14,000円（1日150名・要予約）、3/10以降は6,000円",
+      parking: "無料（一部有料）", parkingSeason: "25-26", parkingCap: 700, hours: "8:30〜16:30（上り最終16:00）", hoursSeason: "26-27", season: "12/27〜4/4",
+      official: "https://tanigawadake-joch.com/mt-t/", map: "https://tanigawadake-joch.com/mt-t/", live: "https://tanigawadake-joch.com/mt-t/", style: {} }),
+    R({ id: "minakamikogen", pos: [58.5, 19], name: "水上高原", pref: "群馬", town: "みなかみ町", lat: 36.8617, lng: 139.0793, base: 850, top: 1248, courses: 12, longest: 3000, slope: 34,
+      lifts: { ペア: 3, クワッド: 1 }, price: [5500, 5500, null], priceSeason: "26-27", priceNote: "12/26〜3/28の料金",
+      parking: "無料", parkingSeason: "25-26", parkingCap: 700, hours: "平日 8:30〜16:30／土 8:00〜17:00／日祝 8:00〜16:30", hoursSeason: "26-27", season: "12/27〜4/4",
+      official: "https://www.minakami-ski.jp/", map: "https://surfsnow.jp/guide/htm/r0126gc1.htm", live: "https://www.minakami-ski.jp/information/",
+      style: { carve: [1, "最長3kmのつながるコースから推定"], empty: [1] } }),
+    R({ id: "okutone", pos: [42, 27], short: "奥利根", name: "奥利根スノーパーク", pref: "群馬", town: "みなかみ町", lat: 36.8, lng: 139.01, base: 680, top: 1180, courses: 7, longest: null, slope: 30,
+      lifts: { ペア: 6, シングル: 1 }, price: [6500, 6500, null], priceSeason: "26-27", priceNote: "水曜レディースデイ3,500円（年末年始・祝日除く）",
+      parking: "無料", parkingSeason: "26-27", parkingCap: 600, hours: "8:30〜17:00", hoursSeason: "26-27", season: "12月下旬〜3/31",
+      official: "https://okutone.jp/", map: "https://surfsnow.jp/guide/htm/r0074s.htm", live: "https://okutone.jp/", style: { empty: [1] } }),
+    R({ id: "kusatsu", pos: [25.5, 33], short: "草津", name: "草津温泉", pref: "群馬", town: "草津町", lat: 36.63, lng: 138.579, base: 1245, top: 1600, courses: 10, longest: 4300, slope: 30,
+      lifts: { ペア: 4, クワッド: 2, ゴンドラ: 1 }, price: [6000, 6000, null], priceSeason: "26-27",
+      parking: "平日無料／休日 1,000円（年末年始は別設定の期間あり）", parkingSeason: "25-26", parkingCap: 1260, hours: "平日 8:30〜16:30／休日 8:00〜16:30、ナイターは土曜・年末年始など 16:30〜20:00", hoursSeason: "25-26", season: null,
+      official: "https://www.932-onsen.com/winter/", map: "https://www.932-onsen.com/winter/course/", live: "https://www.932-onsen.com/winter/",
+      style: { carve: [1, "最長4.3kmのロングランから推定"] } }),
+    R({ id: "manza", pos: [9, 27], short: "万座", name: "万座温泉", pref: "群馬", town: "嬬恋村", lat: 36.6435, lng: 138.505, base: null, top: null, vertical: 336, elev: 1800, courses: 14, longest: 2500, slope: 30,
+      lifts: { ペア: 3, クワッド: 1 }, price: [6300, 6300, null], priceSeason: "26-27",
+      parking: "無料", parkingSeason: "26-27", parkingCap: 400, hours: "平日 8:30〜16:30／土日祝 8:30〜17:00", hoursSeason: "26-27", season: "12/19〜3/22",
+      official: "https://www.princehotels.co.jp/ski/manza/winter/", map: "https://www.princehotels.co.jp/ski/manza/winter/coursemap/", live: "https://www.princehotels.co.jp/ski/manza/winter/",
+      style: { empty: [1] } }),
+    R({ id: "palcall", pos: [9, 40], short: "パルコール", name: "パルコール嬬恋", pref: "群馬", town: "嬬恋村", lat: 36.5592, lng: 138.4493, base: 1370, top: 2100, courses: 22, longest: null, slope: 26,
+      lifts: { リフト: 3, ゴンドラ: 1 }, price: [6800, 6800, null], priceSeason: "26-27",
+      parking: "無料", parkingSeason: "25-26", parkingCap: 3000, hours: "平日 8:00〜16:00／土日祝・年末年始 6:30〜16:00", hoursSeason: "25-26", season: "12月〜4/4",
+      official: "https://www.palcall.co.jp/", map: "https://surfsnow.jp/guide/htm/r0147s.htm", live: "https://www.palcall.co.jp/",
+      style: { carve: [1, "標高差730m・最大26度の構成から推定"], empty: [1] } }),
+    R({ id: "karuizawasp", pos: [25.5, 57], short: "軽井沢SP", name: "軽井沢スノーパーク", pref: "群馬", town: "長野原町", lat: 36.4206, lng: 138.6264, base: 1270, top: 1400, courses: 6, longest: null, slope: 32,
+      lifts: { リフト: 3 }, price: [4000, 5000, null], priceSeason: "25-26",
+      parking: "無料", parkingSeason: "25-26", parkingCap: 400, hours: "平日 9:00〜16:20／土日祝・12/26〜1/3 8:30〜16:30", hoursSeason: "26-27", season: "12/12〜3/31",
+      official: "https://karuizawa-snowpark.com/", map: "https://karuizawa-snowpark.com/areaguide/", live: "https://karuizawa-snowpark.com/",
+      style: { trick: [1, "標高差130mの小ぶりな斜面から推定"] } }),
+    R({ id: "kazawa", pos: [9, 53], short: "鹿沢", name: "鹿沢スノーエリア", pref: "群馬", town: "嬬恋村", lat: 36.466, lng: 138.4253, base: 1350, top: 1850, courses: 10, longest: null, slope: 32,
+      lifts: { リフト: 5 }, price: [5100, 5100, null], priceSeason: null,
+      parking: "無料", parkingSeason: null, parkingCap: 500, hours: null, hoursSeason: null, season: null,
+      official: "https://surfsnow.jp/guide/htm/r0035s.htm", map: "https://surfsnow.jp/guide/htm/r0035s.htm", live: "https://surfsnow.jp/guide/htm/r0035s.htm", style: { empty: [1] } }),
+    R({ id: "hunter", pos: [91, 19], short: "ハンタマ", name: "ハンターマウンテン塩原", pref: "栃木", town: "那須塩原市", lat: 36.9312, lng: 139.7641, base: 1138, top: 1638, courses: 12, longest: 3000, slope: 25,
+      lifts: { ペア: 3, クワッド: 2, ゴンドラ: 1 }, price: [null, 6500, 7500], priceSeason: "26-27", priceNote: "平日料金は未確認。掲載時期があいまいなので要確認",
+      parking: "1,000円（年末年始を除く平日は無料）", parkingSeason: "25-26", parkingCap: 2000, hours: "平日 8:30〜16:00／土日祝 8:00〜16:00", hoursSeason: "25-26", season: "11/28〜5/5",
+      official: "https://www.hunter.co.jp/winter/", map: "https://surfsnow.jp/guide/htm/r0067gc1.htm", live: "https://www.hunter.co.jp/winter/gelande/",
+      style: { carve: [2, "圧雪90%・約3kmのロングラン"] } }),
+    R({ id: "edelweiss", pos: [91, 32], short: "エーデル", name: "エーデルワイス", pref: "栃木", town: "日光市", lat: 36.9189, lng: 139.754, base: 1200, top: 1480, courses: 10, longest: null, slope: 31,
+      lifts: { リフト: 5 }, price: [3500, 6000, null], priceSeason: null, priceNote: "土日祝6,000円は今季掲載、平日は時期不明",
+      parking: "全日無料", parkingSeason: null, parkingCap: 1500, hours: "8:30〜16:10（水曜定休・年末年始除く）", hoursSeason: null, season: "12/19〜3/30",
+      official: "https://edelsnow.com/", map: "https://edelsnow.com/", live: "https://edelsnow.com/", style: { empty: [1] } }),
+    R({ id: "yumoto", pos: [91, 45], short: "日光湯元", name: "日光湯元温泉", pref: "栃木", town: "日光市", lat: 36.804, lng: 139.413, base: 1500, top: 1800, courses: 4, longest: null, slope: 22,
+      lifts: { リフト: 3 }, price: [4000, 4000, null], priceSeason: "26-27",
+      parking: "平日無料／土日祝 1,000円", parkingSeason: null, parkingCap: 100, hours: "平日 9:00〜16:00／休日 8:30〜16:00", hoursSeason: "26-27", season: "12/25〜3/31",
+      official: "https://nikkoyumoto-ski.com/", map: "https://surfsnow.jp/guide/htm/r0767s.htm", live: "https://nikkoyumoto-ski.com/",
+      style: { trick: [2, "幅が広く緩斜面が多いと紹介"] } }),
+    R({ id: "sayama", pos: [37, 88], short: "狭山", name: "狭山スキー場（屋内）", pref: "埼玉", town: "所沢市", lat: 35.769, lng: 139.418, base: null, top: null, courses: 2, longest: null, slope: null, indoor: true,
+      lifts: { リフト: 2 }, price: [4000, 4800, 4800], priceSeason: "26-27", priceNote: "土日祝4,800円は1・2月。12/26〜1/3は特定日",
+      parking: "周辺駐車場を利用（料金未確認）", parkingSeason: null, parkingCap: null, hours: "10:00〜21:00", hoursSeason: "26-27", season: "10/30〜3/28",
+      official: "https://www.sayamaski.jp/", map: "https://snolio.ski/ja/resorts/jp-sayama/", live: "https://www.sayamaski.jp/", style: {} }),
+  ];
+  if (typeof module !== "undefined") module.exports = RESORTS; else root.RESORTS = RESORTS;
+})(this);
+</script>
+<script>// 日々変わる情報のスナップショット。更新するときは、このファイルだけ書き換える。
+// at: その値が表示されていた日時 / depth: 積雪cm / run・total: 動いていたリフト数・総数
+// state: open | partial | unopened | unknown
+(function (root) {
+  const STATUS = {
+    updated: "2026-12-31",
+    items: {
+      marunuma: { state: "partial", at: "2026-12-30", depth: 70, run: 4, total: 8, lifts: "中央ペア、第1・第2・第3ペア", note: "積雪70cmは公式サイトの12/31 7:00予報値", src: "公式" },
+      kawaba: { state: "partial", at: "2026-12-27", depth: 60, note: "雪不足の休止から12/22に再開の案内。運行リフトの内訳は未確認", src: "スキー市場" },
+      tambara: { state: "partial", at: "2026-12-30", depth: 70, note: "センター、トライアル、レイクウッドなど滑走可。フォレスターは不可", src: "公式" },
+      iwakura: { state: "partial", at: "2026-12-30T10:09", depth: 35, run: 5, total: 12, note: "上部35cm／中部30cm／ベース25cm", src: "公式" },
+      katashina: { state: "partial", at: "2026-12-30", depth: 40, run: 1, total: 6, lifts: "第1リフト（黄色）", note: "20%滑走可。12/31に第5リフトを追加予定と案内", src: "公式" },
+      tokura: { state: "unknown", note: "今季の運行情報を確認できず" },
+      ogna: { state: "unopened", at: "2026-12-29", depth: 15, note: "12/25の予定日を過ぎてオープン延期と表示", src: "SURF&SNOW／Snoway" },
+      norn: { state: "partial", at: "2026-12-29", depth: 30, run: 1, total: 4, lifts: "吾妻耶山第2ペア（12/24オープン告知の時点）", note: "積雪は30〜40cmの下限。オープン時はEコース下部 約400mのみ", src: "Snoway／公式" },
+      hodaigi: { state: "partial", at: "2026-12-31T09:00", depth: 60, run: 3, total: 6, lifts: "第2・第6・第8ペア、スノーエスカレーター", note: "第1・第7・第9ペアは停止", src: "公式" },
+      mtt: { state: "partial", at: "2026-12-27", depth: 55, note: "12/27に今季営業開始。運行リフトの内訳は未確認", src: "SNOWLINE" },
+      minakamikogen: { state: "partial", at: "2026-12-31", depth: 40, note: "暖冬で延期後、12/27に営業開始", src: "SURF&SNOW" },
+      okutone: { state: "unknown", note: "12月下旬オープン予定。営業開始を確認できず" },
+      kusatsu: { state: "partial", at: "2026-12-29", depth: 30, note: "積雪は30〜40cmの下限。運行リフトの内訳は未確認", src: "Snoway" },
+      manza: { state: "partial", at: "2026-12-31", depth: 40, run: 2, total: 4, lifts: "プリンスリフト、万座高速リフト（12/30 8:00時点）", src: "SURF&SNOW" },
+      palcall: { state: "unknown", note: "今季の運行情報を確認できず" },
+      karuizawasp: { state: "partial", at: "2026-12-31", depth: 25, note: "一部滑走可。運行リフトの内訳は未確認", src: "SURF&SNOW" },
+      kazawa: { state: "unknown", note: "今季の運行情報を確認できず" },
+      hunter: { state: "partial", at: "2026-12-30", depth: 50, run: 5, total: 6, lifts: "第4ペア以外（ゴンドラ、クワッド2基、ペア2基）", src: "公式" },
+      edelweiss: { state: "partial", at: "2026-12-31", depth: 30, note: "ファミリーゲレンデ滑走可。他の主なコースは調整中", src: "公式" },
+      yumoto: { state: "unknown", note: "12/25オープン予定。営業開始を確認できず" },
+      sayama: { state: "open", at: "2026-10-30", note: "屋内人工雪。天候の影響なし", src: "運営会社発表" },
+    },
+  };
+  if (typeof module !== "undefined") module.exports = STATUS; else root.STATUS = STATUS;
+})(this);
+</script>
+<script>// スコアとタグの計算（画面から独立。score.test.mjs でテスト）
+(function (root) {
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  // 折れ線補間: pts=[[x,y],...]
+  const curve = (x, pts) => {
+    if (x <= pts[0][0]) return pts[0][1];
+    for (let i = 1; i < pts.length; i++) {
+      const [a, ya] = pts[i - 1], [b, yb] = pts[i];
+      if (x <= b) return ya + ((yb - ya) * (x - a)) / (b - a);
+    }
+    return pts[pts.length - 1][1];
+  };
+  const addDays = (d, n) => { const t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+
+  // Open-Meteo の hourly（日本時間の文字列）から、その日に必要な値をまとめる
+  function dayWeather(h, date) {
+    if (!h || !h.time) return null;
+    const day = [], fresh = [], from = addDays(date, -2) + "T09:00", to = date + "T09:00";
+    h.time.forEach((t, i) => {
+      if (t > from && t <= to) fresh.push(i);
+      if (t >= date + "T08:00" && t <= date + "T16:00") day.push(i);
+    });
+    const pick = (ix, k) => ix.map((i) => h[k] && h[k][i]).filter((v) => typeof v === "number");
+    const sum = (a) => a.reduce((x, y) => x + y, 0), avg = (a) => (a.length ? sum(a) / a.length : null), max = (a) => (a.length ? Math.max(...a) : null);
+    const temps = pick(day, "temperature_2m");
+    if (!temps.length) return null;
+    const noon = h.time.indexOf(date + "T12:00"), md = h.snow_depth && h.snow_depth[noon];
+    return { temp: avg(temps), gust: max(pick(day, "wind_gusts_10m")), rain: sum(pick(day, "rain")), snowDay: sum(pick(day, "snowfall")),
+      cloud: avg(pick(day, "cloud_cover")), fresh48: fresh.length >= 40 ? sum(pick(fresh, "snowfall")) : null, modelDepth: typeof md === "number" ? md * 100 : null };
+  }
+
+  // 公式積雪に、発表日の翌日0時〜当日9時の予想降雪を半分に圧縮して足す（雪は沈むため）
+  function expectedDepth(st, h, date) {
+    if (!st || st.depth == null) return null;
+    const from = addDays(st.at.slice(0, 10), 1) + "T00:00", to = date + "T09:00";
+    let add = 0;
+    if (h && h.time) h.time.forEach((t, i) => { if (t > from && t <= to) add += (h.snowfall && h.snowfall[i]) || 0; });
+    return st.depth + add * 0.5;
+  }
+
+  const WEIGHTS = { snow: 30, fresh: 20, weather: 25, open: 15, place: 10 };
+  const LABELS = { snow: "積雪", fresh: "新雪", weather: "当日の天気", open: "営業状況", place: "標高" };
+
+  function score(resort, st, h, date) {
+    if (resort.indoor) return { total: null, parts: {}, reason: "indoor" };
+    const w = dayWeather(h, date), parts = {};
+    const official = expectedDepth(st, h, date);
+    const depth = official != null ? official : w ? w.modelDepth : null;
+    if (depth != null) parts.snow = curve(depth, [[0, 0], [30, 0.4], [60, 0.7], [100, 0.9], [150, 1]]);
+    if (w) {
+      if (w.fresh48 != null) parts.fresh = clamp(w.fresh48 / 25);
+      const wind = w.gust == null ? 1 : curve(w.gust, [[8, 1], [14, 0.6], [20, 0.15], [25, 0]]);
+      const rain = curve(w.rain, [[0, 1], [1, 0.6], [5, 0.1], [10, 0]]);
+      const temp = curve(w.temp, [[-18, 0.6], [-10, 1], [-1, 1], [4, 0.6], [8, 0.3]]);
+      parts.weather = wind * rain * temp;
+    }
+    const state = (st && st.state) || "unknown";
+    if (state === "unopened") parts.open = 0;
+    else if (state !== "unknown") parts.open = st.run != null && st.total ? 0.3 + 0.7 * (st.run / st.total) : state === "open" ? 1 : 0.5;
+    const elev = resort.top && resort.base ? (resort.top + resort.base) / 2 : resort.elev || null;
+    if (elev) parts.place = curve(elev, [[800, 0.2], [1400, 0.7], [1800, 1]]);
+    // 積雪も予報も無いなら点は出さない
+    if (parts.snow == null && parts.weather == null) return { total: null, parts, reason: "nodata", w, depth };
+    let sw = 0, sv = 0;
+    for (const k in parts) { sw += WEIGHTS[k]; sv += WEIGHTS[k] * parts[k]; }
+    let total = Math.round((sv / sw) * 100);
+    if (state === "unopened") total = Math.min(total, 30);
+    return { total, parts, w, depth, provisional: parts.weather == null || parts.snow == null || official == null || state === "unknown" };
+  }
+
+  // フィルター用タグ: 2=◎ 1=○ 0=該当なし。[段階, 根拠]
+  function tags(r) {
+    const s = r.style || {}, L = r.lifts || {};
+    const wideHits = [r.courses >= 12 && `${r.courses}コース`, r.vertical >= 600 && `標高差${r.vertical}m`, r.longest >= 3000 && `最長${r.longest / 1000}km`].filter(Boolean);
+    const fast = ["ゴンドラ", "ロープウェイ", "クワッド"].filter((k) => L[k]);
+    const n = fast.reduce((a, k) => a + L[k], 0);
+    return {
+      carve: s.carve || [0, ""], trick: s.trick || [0, ""],
+      wide: [Math.min(2, wideHits.length), wideHits.join("・")],
+      fast: [Math.min(2, n), fast.map((k) => `${k}${L[k]}基`).join("・")],
+      empty: s.empty ? [1, "人気ランキング上位に見当たらないことからの推定。混雑の実測ではない"] : [0, ""],
+    };
+  }
+  const km = (a, b) => {
+    const r = Math.PI / 180, x = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lng - a.lng) * r) / 2) ** 2;
+    return 12742 * Math.asin(Math.sqrt(x));
+  };
+  const API = { score, tags, dayWeather, expectedDepth, addDays, km, WEIGHTS, LABELS };
+  if (typeof module !== "undefined") module.exports = API; else root.Score = API;
+})(this);
+</script>
+<script>{
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const yen = (n) => n.toLocaleString("ja-JP") + "円";
+const JST = (o = 0) => new Date(Date.now() + 9 * 3600e3 + o * 864e5).toISOString().slice(0, 10); // 日本時間の日付
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const DOW = "日月火水木金土";
+const dow = (d) => new Date(d + "T00:00:00Z").getUTCDay();
+const md = (d) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+const FILTERS = { carve: "カービング向き", trick: "グラトリ向き", wide: "広い", fast: "リフトが速い", empty: "空いてそう（推定）" };
+const ORIGINS = { 東京駅: [35.681, 139.767], 新宿駅: [35.69, 139.7], 横浜駅: [35.466, 139.622], 大宮駅: [35.906, 139.624], 千葉駅: [35.613, 140.113], 高崎駅: [36.322, 139.013], 宇都宮駅: [36.559, 139.898] };
+const STATE = { open: "営業中", partial: "一部営業", unopened: "未オープン", unknown: "営業状況 未確認" };
+const saved = store.get("gm-prefs") || {};
+const S = { date: JST(), on: new Set(saved.on || []), ski: !!saved.ski, sort: saved.sort || "score", origin: ORIGINS[saved.origin] ? saved.origin : "東京駅", sel: null, wx: {}, amedas: null };
+const st = (r) => STATUS.items[r.id];
+const T = Object.fromEntries(RESORTS.map((r) => [r.id, Score.tags(r)]));
+const calc = (r, d = S.date) => Score.score(r, st(r), S.wx[r.id], d);
+const dist = (r) => { const [lat, lng] = ORIGINS[S.origin]; return Score.km({ lat, lng }, r); };
+// 平日/土日祝の料金。祝日は判定せず曜日だけ、年末年始は特定日あつかい
+const priceKind = (d) => (/-12-(29|30|31)$|-01-0[1-3]$/.test(d) ? 2 : [0, 6].includes(dow(d)) ? 1 : 0);
+const priceOf = (r) => { const p = r.price, k = priceKind(S.date); return p[k] ?? (k === 2 ? p[1] : null); };
+const band = (n) => (n == null ? "b0" : n >= 70 ? "b4" : n >= 55 ? "b3" : n >= 40 ? "b2" : "b1");
+const shade = (s, n) => (s.state === "unopened" || s.state === "unknown" ? "b0" : band(n));
+const mark = (n) => (n === 2 ? "◎" : "○");
+const old = (s) => (s === "26-27" ? "" : `<span class="old">${s ? "昨季の情報" : "時期不明・要確認"}</span>`);
+const asOf = (s) => (s.at ? `${md(s.at)}${s.at.length > 10 ? " " + s.at.slice(11) : ""}時点・${s.src}` : "");
+const stale = (s) => s.at && (Date.parse(JST()) - Date.parse(s.at.slice(0, 10))) / 864e5 >= 3;
+const save = () => store.set("gm-prefs", { on: [...S.on], ski: S.ski, sort: S.sort, origin: S.origin });
+
+const visible = () => RESORTS.filter((r) => (S.ski || r.board) && [...S.on].every((k) => T[r.id][k][0] > 0));
+function sorted(rows) {
+  const v = { score: (x) => -(x.c.total ?? -1), snow: (x) => -(st(x.r).depth ?? -1), price: (x) => priceOf(x.r) ?? 1e9, dist: (x) => dist(x.r) }[S.sort];
+  return rows.sort((a, b) => v(a) - v(b));
+}
+
+function render() {
+  $("#days").innerHTML = [0, 1, 2, 3, 4, 5, 6].map((i) => { const d = JST(i); return `<button data-d="${d}" aria-pressed="${d === S.date}">${i === 0 ? "今日" : i === 1 ? "明日" : md(d)}<br>${i < 2 ? md(d) : ""}(${DOW[dow(d)]})</button>`; }).join("");
+  $("#filters").innerHTML = Object.entries(FILTERS).map(([k, l]) => `<button data-f="${k}" aria-pressed="${S.on.has(k)}">${l}</button>`).join("") + `<button data-f="ski" aria-pressed="${S.ski}">スノボ不可も表示</button>`;
+  const rows = sorted(visible().map((r) => ({ r, c: calc(r) }))), ids = new Set(rows.map((x) => x.r.id));
+  const byId = Object.fromEntries(rows.map((x) => [x.r.id, x.c]));
+  $("#pins").innerHTML = RESORTS.filter((r) => S.ski || r.board).map((r) => {
+    const c = byId[r.id] || calc(r), s = st(r), n = c.total, cm = s.depth != null ? `${s.depth}cm` : r.indoor ? "" : "積雪?";
+    return `<button class="pin${ids.has(r.id) ? "" : " dim"}${S.sel === r.id ? " on" : ""}" style="left:${r.pos[0]}%;top:${r.pos[1]}%" data-id="${r.id}" aria-label="${esc(r.name)} ${n == null ? "スコアなし" : n + "点"} ${cm}"><span class="dot ${shade(s, n)}"><b>${r.indoor ? "屋内" : n ?? "–"}</b>${cm ? `<small>${cm}</small>` : ""}</span><span class="nm">${esc(r.short || r.name)}</span></button>`;
+  }).join("");
+  $("#count").textContent = `${rows.length}件`;
+  $("#list").innerHTML = rows.map(({ r, c }) => {
+    const s = st(r), t = T[r.id], p = priceOf(r);
+    const facts = [r.indoor ? "屋内人工雪" : s.depth != null ? `積雪${s.depth}cm（${md(s.at)}）` : "積雪 未確認", p ? yen(p) : "料金 未確認", `直線${Math.round(dist(r))}km`];
+    return `<li><button data-id="${r.id}"><span class="sc ${c.total == null ? "txt " : ""}${shade(s, c.total)}">${r.indoor ? "屋内" : c.total ?? "データ<br>なし"}</span><span><b>${esc(r.name)}</b> <small>${r.pref}・${STATE[s.state]}${r.board ? "" : "・スノボ不可"}</small></span><small>${facts.join("　")}</small><span class="tags">${Object.keys(FILTERS).filter((k) => t[k][0]).map((k) => `<span>${mark(t[k][0])}${FILTERS[k].replace("（推定）", "")}</span>`).join("")}</span></button></li>`;
+  }).join("") || `<li class="empty">条件に合うゲレンデがありません。絞り込みを1つ外してください。</li>`;
+  document.body.classList.toggle("open", !!S.sel); $("#detail").hidden = !S.sel;
+  if (S.sel) detail(RESORTS.find((r) => r.id === S.sel));
+  save();
+}
+
+function nearestAmedas(r) {
+  if (!S.amedas || r.indoor) return null;
+  const a = S.amedas.list.map((x) => ({ ...x, d: Score.km(r, x) })).sort((x, y) => x.d - y.d)[0];
+  return a && a.d < 30 ? a : null;
+}
+function wxWord(w) { return w.rain >= 1 ? "雨" : w.snowDay >= 0.5 ? "雪" : w.cloud < 35 ? "晴れ" : w.cloud < 75 ? "晴れ/曇り" : "曇り"; }
+
+function detail(r) {
+  const s = st(r), c = calc(r), t = T[r.id], am = nearestAmedas(r), lifts = Object.entries(r.lifts), row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
+  const parts = Object.entries(c.parts).map(([k, v]) => `<div class="part"><span>${Score.LABELS[k]}</span><i><u style="width:${Math.round(v * 100)}%"></u></i><em>${Math.round(v * Score.WEIGHTS[k])}/${Score.WEIGHTS[k]}</em></div>`).join("");
+  const w = c.w, link = (u, l, m) => (u ? `<a class="${m || ""}" href="${esc(u)}" target="_blank" rel="noopener">${l}</a>` : "");
+  const prices = ["平日", "土日祝", "特定日"].map((l, i) => (r.price[i] ? `${l} ${yen(r.price[i])}` : "")).filter(Boolean).join("／");
+  const week = S.wx[r.id] ? `<h3>1週間のスコアと降雪</h3><div class="week">${[0, 1, 2, 3, 4, 5, 6].map((i) => { const d = JST(i), x = calc(r, d), h = S.wx[r.id]; let sn = 0; h.time.forEach((q, j) => { if (q.slice(0, 10) === d) sn += h.snowfall[j] || 0; }); return `<div class="${d === S.date ? "sel" : ""}">${md(d)}<b>${x.total ?? "–"}</b>${Math.round(sn)}cm</div>`; }).join("")}</div>` : "";
+  $("#detail").innerHTML = `<button class="back">閉じる</button>
+  <h2>${esc(r.name)}</h2><div class="meta">${r.pref}県 ${r.town}・${S.origin}から直線${Math.round(dist(r))}km</div>
+  ${r.board ? "" : `<p class="warn">スキーヤー専用。スノーボードは滑走できません。</p>`}${s.state === "unopened" ? `<p class="warn">まだオープンしていません。${esc(s.note)}。</p>` : ""}
+  <div class="hero"><div>${md(S.date)}のスコア<strong>${c.total ?? "–"}<small>${c.total == null ? "" : "点"}</small></strong>${r.indoor ? "屋内のため対象外" : c.total == null ? "データ不足" : c.provisional ? "暫定（一部データなし）" : "100点満点"}</div>
+  <div>発表積雪<strong>${s.depth ?? "–"}<small>${s.depth == null ? "" : "cm"}</small></strong>${s.depth == null ? (r.indoor ? "人工雪" : "発表値を確認できず") : esc(asOf(s))}</div></div>
+  <div class="acts">${link(r.map, "コースマップ", "main")}${link(r.official, "公式・情報ページ")}${link("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(r.name.replace(/（.*/, "") + (/スキー|スノー/.test(r.name) ? "" : " スキー場")), "Googleマップで開く")}</div>
+  <h3>リフト運行（直近の確認分）</h3>
+  ${stale(s) && !r.indoor ? `<p class="warn">確認から3日以上たっています。出発前に公式の運行情報を見てください。</p>` : ""}
+  <dl>${row("状況", STATE[s.state] + (s.run != null ? `　<b>${s.run}/${s.total}基</b>` : ""))}${s.lifts ? row("動いたリフト", esc(s.lifts)) : ""}${s.note ? row("メモ", esc(s.note)) : ""}${s.at ? row("確認", esc(asOf(s))) : ""}</dl>
+  <div class="acts">${link(r.live, "最新の運行情報を見る", "main")}</div>
+  <h3>料金と営業</h3>
+  <dl>${row("1日券（大人）", (prices || "未確認") + (prices ? old(r.priceSeason) : "") + (r.priceNote ? `<br><span class="meta">${esc(r.priceNote)}</span>` : ""))}
+  ${row("駐車場", esc(r.parking) + old(r.parkingSeason) + (r.parkingCap ? `<br><span class="meta">約${r.parkingCap.toLocaleString()}台</span>` : ""))}
+  ${row("営業時間", r.hours ? esc(r.hours) + old(r.hoursSeason) : "未確認")}${row("営業期間", r.season ? esc(r.season) : "未確認")}</dl>
+  ${parts ? `<h3>スコアの内訳</h3>${parts}` : ""}
+  ${w ? `<h3>${md(S.date)}の予報（8〜16時）</h3><dl>${row("天気", wxWord(w))}${row("平均気温", w.temp.toFixed(1) + "℃")}${w.gust != null ? row("最大瞬間風速", `${w.gust.toFixed(0)}m/s${w.gust >= 15 ? "（リフト減速・運休に注意）" : ""}`) : ""}${w.fresh48 != null ? row("朝までの新雪", `48時間で${w.fresh48.toFixed(0)}cm`) : ""}${w.modelDepth != null ? row("積雪の推定", `${w.modelDepth.toFixed(0)}cm（予報モデル・粗い目安）`) : ""}</dl>` : ""}
+  ${am ? `<h3>近くの気象庁アメダス</h3><dl>${row(esc(am.name), `積雪 <b>${am.snow}cm</b>（${esc(S.amedas.at)}）<br><span class="meta">${am.d.toFixed(0)}km先・標高${am.alt}m。ゲレンデより低い場所の実測です</span>`)}</dl>` : ""}
+  ${week}
+  <h3>ゲレンデの特徴</h3>
+  <dl>${Object.keys(FILTERS).filter((k) => t[k][0]).map((k) => row(mark(t[k][0]) + FILTERS[k].replace("（推定）", ""), esc(t[k][1]))).join("")}
+  ${row("コース", [r.courses && `${r.courses}本`, r.longest && `最長${r.longest.toLocaleString()}m`, r.slope && `最大${r.slope}度`].filter(Boolean).join("・") || "未確認")}
+  ${row("標高", r.top ? `${r.base.toLocaleString()}〜${r.top.toLocaleString()}m` : r.vertical ? `標高差${r.vertical}m` : "未確認")}${row("リフト", lifts.map(([k, n]) => `${k}${n}基`).join("・"))}</dl>`;
+  $("#detail .back").onclick = back;
+}
+function open(id) {
+  S.sel = id; render();
+  $("#detail").scrollTop = 0; $("#detail").focus({ preventScroll: true });
+}
+function back() { const id = S.sel; S.sel = null; render(); $(`#pins [data-id="${id}"]`)?.focus({ preventScroll: true }); }
+
+/* 操作 */
+$("#days").onclick = (e) => { const b = e.target.closest("button"); if (b) { S.date = b.dataset.d; render(); } };
+$("#filters").onclick = (e) => { const k = e.target.closest("button")?.dataset.f; if (!k) return; if (k === "ski") S.ski = !S.ski; else S.on.has(k) ? S.on.delete(k) : S.on.add(k); S.sel = null; render(); };
+$("#pins").onclick = (e) => { const b = e.target.closest("[data-id]"); if (b) open(b.dataset.id); };
+$("#list").onclick = (e) => { const b = e.target.closest("[data-id]"); if (b) open(b.dataset.id); };
+$("#sort").value = S.sort; $("#sort").onchange = (e) => { S.sort = e.target.value; render(); };
+$("#origin").innerHTML = Object.keys(ORIGINS).map((o) => `<option>${o}</option>`).join(""); $("#origin").value = S.origin;
+$("#origin").onchange = (e) => { S.origin = e.target.value; render(); };
+addEventListener("keydown", (e) => { if (e.key === "Escape" && S.sel) back(); });
+$("#howbody").innerHTML = `<p>積雪${Score.WEIGHTS.snow}点、朝までの新雪${Score.WEIGHTS.fresh}点、当日の風・雨・気温${Score.WEIGHTS.weather}点、リフトの営業状況${Score.WEIGHTS.open}点、標高（雪の残りやすさ）${Score.WEIGHTS.place}点の合計です。欠けた項目は外して100点に換算し「暫定」と出します。未オープンは30点が上限です。</p>
+<p>積雪とリフト運行は${md(STATUS.updated)}に確認した発表値で、自動では更新されません。天気予報とアメダスは、開くたびに取得します。</p>
+<p>「リフトが速い」はゴンドラ・ロープウェイ・クワッドの数、「広い」はコース数・標高差・最長距離から判定しています。「空いてそう」は推定で、混雑の実測データではありません。土日祝の料金は曜日だけで判定し、祝日は見ていません。</p>
+<p>天気: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（非商用無料）、気象庁アメダス。地図は位置関係を見やすくした略図で、距離や方角は正確ではありません。</p>`;
+
+/* 予報（1時間キャッシュ） */
+async function loadWeather() {
+  const rs = RESORTS.filter((r) => !r.indoor), key = "gm-wx1", c = store.get(key);
+  const apply = (x) => rs.forEach((r, i) => { S.wx[r.id] = x[i]; });
+  if (c && Date.now() - c.t < 36e5 && c.x.length === rs.length) return apply(c.x);
+  const elev = (r) => (r.top ? Math.round((r.top + r.base) / 2) : r.elev);
+  const q = new URLSearchParams({ latitude: rs.map((r) => r.lat).join(), longitude: rs.map((r) => r.lng).join(), hourly: "temperature_2m,rain,snowfall,snow_depth,cloud_cover,wind_gusts_10m", wind_speed_unit: "ms", timezone: "Asia/Tokyo", past_days: "7", forecast_days: "7", elevation: rs.map((r) => elev(r) || "nan").join() });
+  const get = () => fetch("https://api.open-meteo.com/v1/forecast?" + q, { signal: AbortSignal.timeout(20000) });
+  let res = await get();
+  if (res.status === 400) { q.delete("elevation"); res = await get(); } // 標高指定が通らない場合は指定なしで取り直す
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const x = (await res.json()).map((y) => y.hourly);
+  apply(x); store.set(key, { t: Date.now(), x });
+}
+/* 気象庁アメダス（積雪を観測している地点だけ） */
+async function loadAmedas() {
+  const B = "https://www.jma.go.jp/bosai/amedas/", get = async (u, t) => { const r = await fetch(B + u, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(u); return t ? r.text() : r.json(); };
+  const [now, table] = await Promise.all([get("data/latest_time.txt", 1), get("const/amedastable.json")]);
+  const hour = now.trim().slice(0, 13), obs = await get(`data/map/${hour.replace(/\D/g, "")}0000.json`);
+  const list = Object.entries(obs).filter(([id, o]) => o.snow && o.snow[0] != null && o.snow[1] === 0 && table[id]).map(([id, o]) => { const a = table[id]; return { name: a.kjName, alt: a.alt, snow: o.snow[0], lat: a.lat[0] + a.lat[1] / 60, lng: a.lon[0] + a.lon[1] / 60 }; });
+  S.amedas = { at: `${md(hour)} ${+hour.slice(11)}時`, list };
+}
+render();
+$("#notice").hidden = false; $("#notice").textContent = "予報を読み込んでいます…";
+loadWeather().then(() => { $("#notice").hidden = true; }, () => { $("#notice").textContent = "予報を取得できませんでした。積雪・営業状況・標高だけの暫定スコアを表示しています。時間をおいて再読み込みしてください。"; }).then(render);
+loadAmedas().then(render, () => {});
+}
+</script>
+</body>
+</html>
