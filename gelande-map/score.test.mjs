@@ -30,14 +30,33 @@ describe("score", () => {
     expect(S.score(r, st, null, D).provisional).toBe(true);
     expect(S.score(r, { state: "unknown" }, null, D).total).toBeNull();
   });
+  it("営業未確認は一部営業より低くなる", () => {
+    expect(S.score(r, { ...st, state: "unknown", run: undefined, total: undefined }, hourly(), D).total).toBeLessThan(S.score(r, st, hourly(), D).total);
+  });
   it("発表日より後の降雪だけを半分にして足す", () => {
     expect(S.expectedDepth(st, hourly({ snowfall: 1 }), D)).toBe(60 + 9 * 0.5);
   });
 });
 
+describe("powder", () => {
+  it("夜間17時間の降雪量・気温・雨で段階が決まる", () => {
+    expect(S.powder(hourly({ snowfall: 1 }), D)).toMatchObject({ cm: 17, level: 1 });
+    expect(S.powder(hourly({ snowfall: 2 }), D).level).toBe(2);
+    expect(S.powder(hourly({ snowfall: 2, temperature_2m: 0 }), D).level).toBe(0);
+    expect(S.powder(hourly({ snowfall: 2, rain: 0.2 }), D).level).toBe(0);
+    expect(S.powder(hourly({ snowfall: 0.3 }), D).level).toBe(0);
+  });
+  it("未オープンには出さず、告知されたオープン日からは出す", () => {
+    const u = { state: "unopened", at: "2027-01-01" }, h = hourly({ snowfall: 2 });
+    expect(S.score(r, u, h, D).powder).toBeNull();
+    expect(S.score(r, { ...u, opens: D }, h, D).powder.level).toBe(2);
+  });
+});
+
 describe("データ", () => {
-  it("全ゲレンデに状況があり、座標が関東の範囲に入る", () => {
+  it("全ゲレンデに状況があり、座標が範囲内で、id が重複しない", () => {
     expect(Object.keys(STATUS.items).sort()).toEqual(RESORTS.map((x) => x.id).sort());
-    for (const x of RESORTS) { expect(x.lat).toBeGreaterThan(35.5); expect(x.lat).toBeLessThan(37.1); expect(x.lng).toBeGreaterThan(138.3); expect(x.lng).toBeLessThan(140); }
+    expect(new Set(RESORTS.map((x) => x.id)).size).toBe(RESORTS.length);
+    for (const x of RESORTS) { expect(x.lat).toBeGreaterThan(35.8); expect(x.lat).toBeLessThan(37.4); expect(x.lng).toBeGreaterThan(137.7); expect(x.lng).toBeLessThan(140); }
   });
 });
