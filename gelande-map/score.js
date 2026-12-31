@@ -85,6 +85,27 @@
     const r = Math.PI / 180, x = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lng - a.lng) * r) / 2) ** 2;
     return 12742 * Math.asin(Math.sqrt(x));
   };
-  const API = { score, tags, dayWeather, expectedDepth, addDays, km, WEIGHTS, LABELS };
+  // 予報の取得URLと、アメダスの整形（画面と fetch-weather.mjs で共用）
+  function weatherUrl(rs) {
+    const elev = (r) => (r.top ? Math.round((r.top + r.base) / 2) : r.elev);
+    return "https://api.open-meteo.com/v1/forecast?" + new URLSearchParams({ latitude: rs.map((r) => r.lat).join(), longitude: rs.map((r) => r.lng).join(), hourly: "temperature_2m,rain,snowfall,snow_depth,cloud_cover,wind_gusts_10m", wind_speed_unit: "ms", timezone: "Asia/Tokyo", past_days: "7", forecast_days: "7", elevation: rs.map((r) => elev(r) || "nan").join() });
+  }
+  async function fetchWeather(rs) {
+    const get = (u) => fetch(u, { signal: AbortSignal.timeout(20000) });
+    let res = await get(weatherUrl(rs));
+    if (res.status === 400) res = await get(weatherUrl(rs).replace(/&elevation=[^&]*/, "")); // 標高指定が通らない場合
+    if (!res.ok) throw new Error("予報 HTTP " + res.status);
+    return (await res.json()).map((y) => y.hourly);
+  }
+  async function fetchAmedas() {
+    const B = "https://www.jma.go.jp/bosai/amedas/", get = async (u, t) => { const r = await fetch(B + u, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error("アメダス HTTP " + r.status); return t ? r.text() : r.json(); };
+    const [now, table] = await Promise.all([get("data/latest_time.txt", 1), get("const/amedastable.json")]);
+    const hour = now.trim().slice(0, 13), obs = await get(`data/map/${hour.replace(/\D/g, "")}0000.json`);
+    const list = Object.entries(obs).filter(([id, o]) => o.snow && o.snow[0] != null && o.snow[1] === 0 && table[id])
+      .map(([id, o]) => { const a = table[id]; return { name: a.kjName, alt: a.alt, snow: o.snow[0], lat: a.lat[0] + a.lat[1] / 60, lng: a.lon[0] + a.lon[1] / 60 }; })
+      .filter((x) => x.lat > 35.5 && x.lat < 37.5 && x.lng > 138 && x.lng < 140.5);
+    return { at: `${+hour.slice(5, 7)}/${+hour.slice(8, 10)} ${+hour.slice(11)}時`, list };
+  }
+  const API = { fetchWeather, fetchAmedas, score, tags, dayWeather, expectedDepth, addDays, km, WEIGHTS, LABELS };
   if (typeof module !== "undefined") module.exports = API; else root.Score = API;
 })(this);

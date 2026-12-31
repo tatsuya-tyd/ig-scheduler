@@ -106,34 +106,28 @@ $("#origin").innerHTML = Object.keys(ORIGINS).map((o) => `<option>${o}</option>`
 $("#origin").onchange = (e) => { S.origin = e.target.value; render(); };
 addEventListener("keydown", (e) => { if (e.key === "Escape" && S.sel) back(); });
 $("#howbody").innerHTML = `<p>積雪${Score.WEIGHTS.snow}点、朝までの新雪${Score.WEIGHTS.fresh}点、当日の風・雨・気温${Score.WEIGHTS.weather}点、リフトの営業状況${Score.WEIGHTS.open}点、標高（雪の残りやすさ）${Score.WEIGHTS.place}点の合計です。欠けた項目は外して100点に換算し「暫定」と出します。未オープンは30点が上限です。</p>
-<p>積雪とリフト運行は${md(STATUS.updated)}に確認した発表値で、自動では更新されません。天気予報とアメダスは、開くたびに取得します。</p>
+<p>積雪とリフト運行は${md(STATUS.updated)}に確認した発表値です。天気予報とアメダスは開くたびに取得し、取れないときは朝の更新時に保存した分を使います。</p>
 <p>「リフトが速い」はゴンドラ・ロープウェイ・クワッドの数、「広い」はコース数・標高差・最長距離から判定しています。「空いてそう」は推定で、混雑の実測データではありません。土日祝の料金は曜日だけで判定し、祝日は見ていません。</p>
 <p>天気: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>（非商用無料）、気象庁アメダス。地図は位置関係を見やすくした略図で、距離や方角は正確ではありません。</p>`;
 
-/* 予報（1時間キャッシュ） */
+/* 予報とアメダス。直接取れない場所（claude.aiのページなど）では、朝の更新で同梱した wx.js を使う */
+const SNAP = window.WX || {};
 async function loadWeather() {
   const rs = RESORTS.filter((r) => !r.indoor), key = "gm-wx1", c = store.get(key);
   const apply = (x) => rs.forEach((r, i) => { S.wx[r.id] = x[i]; });
   if (c && Date.now() - c.t < 36e5 && c.x.length === rs.length) return apply(c.x);
-  const elev = (r) => (r.top ? Math.round((r.top + r.base) / 2) : r.elev);
-  const q = new URLSearchParams({ latitude: rs.map((r) => r.lat).join(), longitude: rs.map((r) => r.lng).join(), hourly: "temperature_2m,rain,snowfall,snow_depth,cloud_cover,wind_gusts_10m", wind_speed_unit: "ms", timezone: "Asia/Tokyo", past_days: "7", forecast_days: "7", elevation: rs.map((r) => elev(r) || "nan").join() });
-  const get = () => fetch("https://api.open-meteo.com/v1/forecast?" + q, { signal: AbortSignal.timeout(20000) });
-  let res = await get();
-  if (res.status === 400) { q.delete("elevation"); res = await get(); } // 標高指定が通らない場合は指定なしで取り直す
-  if (!res.ok) throw new Error("HTTP " + res.status);
-  const x = (await res.json()).map((y) => y.hourly);
-  apply(x); store.set(key, { t: Date.now(), x });
-}
-/* 気象庁アメダス（積雪を観測している地点だけ） */
-async function loadAmedas() {
-  const B = "https://www.jma.go.jp/bosai/amedas/", get = async (u, t) => { const r = await fetch(B + u, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(u); return t ? r.text() : r.json(); };
-  const [now, table] = await Promise.all([get("data/latest_time.txt", 1), get("const/amedastable.json")]);
-  const hour = now.trim().slice(0, 13), obs = await get(`data/map/${hour.replace(/\D/g, "")}0000.json`);
-  const list = Object.entries(obs).filter(([id, o]) => o.snow && o.snow[0] != null && o.snow[1] === 0 && table[id]).map(([id, o]) => { const a = table[id]; return { name: a.kjName, alt: a.alt, snow: o.snow[0], lat: a.lat[0] + a.lat[1] / 60, lng: a.lon[0] + a.lon[1] / 60 }; });
-  S.amedas = { at: `${md(hour)} ${+hour.slice(11)}時`, list };
+  try {
+    const x = await Score.fetchWeather(rs);
+    apply(x); store.set(key, { t: Date.now(), x });
+  } catch (e) {
+    const w = SNAP.weather;
+    if (!w || w.x.length !== rs.length || Date.now() - w.t > 3 * 864e5) throw e;
+    apply(w.x); return new Date(w.t + 9 * 36e5).toISOString().slice(0, 13);
+  }
 }
 render();
-$("#notice").hidden = false; $("#notice").textContent = "予報を読み込んでいます…";
-loadWeather().then(() => { $("#notice").hidden = true; }, () => { $("#notice").textContent = "予報を取得できませんでした。積雪・営業状況・標高だけの暫定スコアを表示しています。時間をおいて再読み込みしてください。"; }).then(render);
-loadAmedas().then(render, () => {});
+const note = (t) => { $("#notice").hidden = !t; $("#notice").textContent = t || ""; };
+note("予報を読み込んでいます…");
+loadWeather().then((at) => note(at && `予報は${md(at)} ${+at.slice(11)}時に取得したものです。`), () => note("予報を取得できませんでした。積雪・営業状況・標高だけの暫定スコアを表示しています。")).then(render);
+Score.fetchAmedas().catch(() => SNAP.amedas).then((x) => { S.amedas = x || null; render(); });
 }
